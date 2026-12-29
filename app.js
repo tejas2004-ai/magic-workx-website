@@ -42,6 +42,7 @@
   window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) closeMenu(false); });
   let ticking = false;
   function updateScroll() {
+    header.classList.toggle('is-scrolled', window.scrollY > 12);
     if (!reduced.matches) {
       document.querySelectorAll('.big-marquee').forEach(el => {
         const r = el.getBoundingClientRect();
