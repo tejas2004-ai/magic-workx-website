@@ -467,3 +467,37 @@ legend { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
   .values-grid { grid-template-columns: 1fr; }
   .whatsapp-float { padding: 9px 12px; font-size: 12px; right: 12px; bottom: 12px; }
 }
+
+/* Pair each selected concept with useful context at every screen size. */
+.featured { display: block; }
+.feature-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5%; align-items: center; }
+.feature-row + .feature-row { margin-top: clamp(48px, 7vw, 112px); }
+.feature-row.is-reversed .feature-card { grid-column: 2; grid-row: 1; }
+.feature-row.is-reversed .feature-note { grid-column: 1; grid-row: 1; }
+.feature-row .feature-head { grid-column: auto; grid-row: auto; }
+.feature-note { max-width: 520px; padding: clamp(12px, 2vw, 32px) 0; }
+.feature-note:not(.feature-head) { border-top: 1px solid var(--line); }
+.feature-note h3 { font-size: clamp(32px, 4vw, 68px); font-weight: 400; margin-top: 16px; }
+.feature-note p { color: var(--muted); font-size: clamp(16px, 1.5vw, 23px); line-height: 1.45; margin-top: 16px; }
+.feature-note-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.feature-note-tags span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; font-size: 12px; color: var(--muted); }
+.feature-note-action { margin-top: 15px; }
+.feature-note-action a { text-decoration: underline; text-underline-offset: 5px; }
+/* Content stays readable while scroll effects run. */
+.will-reveal { opacity: 1; transform: none; transition: none; }
+.will-reveal.revealed { animation: reveal-content .65s var(--ease) both; }
+@keyframes reveal-content {
+  from { opacity: .82; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 600px) {
+  .featured { display: block; padding-block: 55px; }
+  .feature-row { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .feature-row .feature-head { order: -1; }
+  .feature-row + .feature-row { margin-top: 40px; }
+  .feature-note { padding: 14px 0 0; }
+  .feature-note h3 { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .will-reveal.revealed { animation: none; }
+}
