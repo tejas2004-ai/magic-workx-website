@@ -41,6 +41,7 @@
   });
   window.matchMedia('(min-width: 801px)').addEventListener('change', e => { if (e.matches) closeMenu(false); });
   let ticking = false;
+  const studioImages = [...document.querySelectorAll('.studio-feature > img')];
   function updateScroll() {
     header.classList.toggle('is-scrolled', window.scrollY > 12);
     if (!reduced.matches) {
@@ -49,6 +50,11 @@
         const p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)));
         el.style.setProperty('--marquee-x', (-3 - p * 17) + '%');
         el.style.setProperty('--marquee-reverse', (-27 + p * 17) + '%');
+      });
+      studioImages.forEach(image => {
+        const rect = image.parentElement.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
+        image.style.setProperty('--image-shift', ((progress - .5) * 5) + '%');
       });
     }
     ticking = false;
@@ -125,10 +131,27 @@
   document.querySelectorAll('.project-card').forEach(card => {
     const buttons = [...card.querySelectorAll('[data-frame]')];
     const frames = [...card.querySelectorAll('.frame-slide')];
-    buttons.forEach((button, index) => button.addEventListener('click', () => {
+    if (!buttons.length) return;
+    let selected = 0;
+    let previewTimer;
+    function showFrame(index) {
       frames.forEach((frame, i) => frame.classList.toggle('is-current', i === index));
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+    }
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      clearTimeout(previewTimer);
+      selected = index;
+      showFrame(index);
     }));
+    card.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && !reduced.matches) {
+        previewTimer = setTimeout(() => showFrame(1 - selected), 650);
+      }
+    });
+    card.addEventListener('pointerleave', () => {
+      clearTimeout(previewTimer);
+      showFrame(selected);
+    });
   });
   document.querySelectorAll('.service-row').forEach(row => {
     row.addEventListener('pointermove', e => {
