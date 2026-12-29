@@ -39,7 +39,7 @@
       else if (!e.shiftKey && document.activeElement === items.at(-1)) { e.preventDefault(); items[0].focus(); }
     }
   });
-  window.matchMedia('(min-width: 901px)').addEventListener('change', e => { if (e.matches) closeMenu(false); });
+  window.matchMedia('(min-width: 801px)').addEventListener('change', e => { if (e.matches) closeMenu(false); });
   let ticking = false;
   function updateScroll() {
     header.classList.toggle('is-scrolled', window.scrollY > 12);
@@ -76,6 +76,7 @@
     const mobileSize = window.matchMedia('(max-width: 600px)');
     let video = mobileSize.matches ? mobile : desktop;
     let paused = reduced.matches;
+    let inView = true;
     const dots = [...stage.querySelectorAll('[data-slide]')];
     const pause = stage.querySelector('.pause-show');
     function syncControls() {
@@ -86,8 +87,13 @@
     }
     function updatePlayback() {
       syncControls();
-      if (paused || document.hidden) video.pause();
-      else video.play().catch(() => { paused = true; syncControls(); });
+      if (paused || document.hidden || !inView) video.pause();
+      else {
+        const playing = video;
+        playing.play().catch(error => {
+          if (playing === video && error.name !== 'AbortError') { paused = true; syncControls(); }
+        });
+      }
     }
     dots.forEach((dot, i) => dot.addEventListener('click', () => {
       video.currentTime = i * 4;
@@ -107,6 +113,12 @@
       updatePlayback();
     });
     document.addEventListener('visibilitychange', updatePlayback);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        inView = entries[0].isIntersecting;
+        updatePlayback();
+      }, {rootMargin: '100px'}).observe(stage);
+    }
     reduced.addEventListener('change', () => { paused = reduced.matches; updatePlayback(); });
     updatePlayback();
   }
@@ -142,6 +154,10 @@
     });
   }));
   const serviceItems = [...document.querySelectorAll('[data-service-preview]')];
+  const mobileServices = [...document.querySelectorAll('.mobile-service')];
+  mobileServices.forEach(item => item.addEventListener('toggle', () => {
+    if (item.open) mobileServices.forEach(other => { if (other !== item) other.open = false; });
+  }));
   const preview = document.querySelector('.service-preview');
   if (preview) {
     const image = preview.querySelector('img');
